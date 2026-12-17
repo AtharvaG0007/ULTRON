@@ -1,0 +1,42 @@
+.env
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.db
+backend/credentials.json
+backend/token.json
+backend/ultron_runtime_config.json
+frontend/node_modules/
+frontend/dist/
+# ULTRON private data
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sensitive credentials
+credentials.json
+token.json
+ultron_runtime_config.json
+
+# Frontend
+node_modules/
+dist/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# TypeScript generated files
+*.tsbuildinfo
