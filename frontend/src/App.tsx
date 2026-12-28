@@ -1,3 +1,4 @@
+import { apiFetch } from './api';
 import { useCallback, useEffect, useState } from 'react';
 import { ArcCore } from './components/ArcCore';
 import { HudHeader } from './components/HudHeader';
@@ -45,13 +46,13 @@ export function App() {
   const refreshSystemState = useCallback(async () => {
     try {
       const [hRes, cRes, mRes, calRes, histRes, sysRes, dirRes] = await Promise.all([
-        fetch('/api/health'),
-        fetch('/api/config'),
-        fetch('/api/memory'),
-        fetch('/api/tools/calendar'),
-        fetch('/api/history?limit=24'),
-        fetch('/api/tools/system/stats'),
-        fetch('/api/tools/system/files?path=~'),
+        apiFetch('/api/health'),
+        apiFetch('/api/config'),
+        apiFetch('/api/memory'),
+        apiFetch('/api/tools/calendar'),
+        apiFetch('/api/history?limit=24'),
+        apiFetch('/api/tools/system/stats'),
+        apiFetch('/api/tools/system/files?path=~'),
       ]);
       if (hRes.ok) setHealth(await hRes.json());
       if (cRes.ok) setConfig(await cRes.json());
@@ -118,7 +119,7 @@ export function App() {
         if (Array.isArray(result.events)) {
           setEvents(result.events as CalendarEvent[]);
         } else {
-          fetch('/api/tools/calendar')
+          apiFetch('/api/tools/calendar')
             .then((r) => r.json())
             .then((d) => setEvents(d.events || []))
             .catch(() => {});
@@ -129,7 +130,7 @@ export function App() {
         toolName === 'recall_memory' ||
         toolName === 'delete_memory'
       ) {
-        fetch('/api/memory')
+        apiFetch('/api/memory')
           .then((r) => r.json())
           .then((d) => setMemories(d.memories || []))
           .catch(() => {});
@@ -199,7 +200,7 @@ export function App() {
     setPhase('thinking');
 
     try {
-      const res = await fetch('/api/chat', {
+      const res = await apiFetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: trimmed, session_id: 'default' }),
@@ -270,14 +271,14 @@ export function App() {
 
   // Direct Tool Deck handlers
   const handleSearchStock = async (symbol: string, period = '1mo') => {
-    const res = await fetch(`/api/tools/stocks/${encodeURIComponent(symbol)}?period=${period}`);
+    const res = await apiFetch(`/api/tools/stocks/${encodeURIComponent(symbol)}?period=${period}`);
     const data = await res.json();
     setStockComparison(null);
     setStockData(data);
   };
 
   const handleSearchYoutube = async (query: string) => {
-    const res = await fetch(`/api/tools/youtube?q=${encodeURIComponent(query)}&max_results=6`);
+    const res = await apiFetch(`/api/tools/youtube?q=${encodeURIComponent(query)}&max_results=6`);
     const data = await res.json();
     const vids = (data.videos as YouTubeVideo[]) || [];
     setVideos(vids);
@@ -285,7 +286,7 @@ export function App() {
   };
 
   const handleRefreshCalendar = async () => {
-    const res = await fetch('/api/tools/calendar');
+    const res = await apiFetch('/api/tools/calendar');
     const data = await res.json();
     setEvents(data.events || []);
   };
@@ -296,7 +297,7 @@ export function App() {
     duration_minutes: number;
     include_meet_link: boolean;
   }) => {
-    await fetch('/api/tools/calendar', {
+    await apiFetch('/api/tools/calendar', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -305,7 +306,7 @@ export function App() {
   };
 
   const handleStartInstantMeet = async (topic: string) => {
-    const res = await fetch('/api/tools/meet/start', {
+    const res = await apiFetch('/api/tools/meet/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ topic }),
@@ -318,18 +319,18 @@ export function App() {
   };
 
   const handleDeleteEvent = async (id: string) => {
-    await fetch(`/api/tools/calendar/${id}`, { method: 'DELETE' });
+    await apiFetch(`/api/tools/calendar/${id}`, { method: 'DELETE' });
     await handleRefreshCalendar();
   };
 
   const handleSearchMemories = async (q: string) => {
-    const res = await fetch(`/api/memory?q=${encodeURIComponent(q)}`);
+    const res = await apiFetch(`/api/memory?q=${encodeURIComponent(q)}`);
     const data = await res.json();
     setMemories(data.memories || []);
   };
 
   const handleAddMemory = async (content: string, category: string, importance: number) => {
-    await fetch('/api/memory', {
+    await apiFetch('/api/memory', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ content, category, importance }),
@@ -339,23 +340,23 @@ export function App() {
   };
 
   const handleDeleteMemory = async (id: number) => {
-    await fetch(`/api/memory/${id}`, { method: 'DELETE' });
+    await apiFetch(`/api/memory/${id}`, { method: 'DELETE' });
     await handleSearchMemories('');
     refreshSystemState();
   };
 
   const handleClearHistory = async () => {
-    await fetch('/api/history', { method: 'DELETE' });
+    await apiFetch('/api/history', { method: 'DELETE' });
     setMessages([]);
   };
 
   const handleRefreshSystemStats = async () => {
-    const res = await fetch('/api/tools/system/stats');
+    const res = await apiFetch('/api/tools/system/stats');
     if (res.ok) setSystemStats(await res.json());
   };
 
   const handleBrowseDir = async (path: string) => {
-    const res = await fetch(`/api/tools/system/files?path=${encodeURIComponent(path)}`);
+    const res = await apiFetch(`/api/tools/system/files?path=${encodeURIComponent(path)}`);
     const data = await res.json();
     if (data.status === 'ok') {
       setCurrentDir(data.path || '');
@@ -364,7 +365,7 @@ export function App() {
   };
 
   const handleReadFile = async (path: string) => {
-    const res = await fetch(`/api/tools/system/read?path=${encodeURIComponent(path)}`);
+    const res = await apiFetch(`/api/tools/system/read?path=${encodeURIComponent(path)}`);
     const data = await res.json();
     if (data.status === 'ok') {
       setFilePreview({ path: data.path, content: data.content });
@@ -372,7 +373,7 @@ export function App() {
   };
 
   const handleLaunchApp = async (target: string) => {
-    await fetch('/api/tools/system/launch', {
+    await apiFetch('/api/tools/system/launch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ target }),
@@ -381,7 +382,7 @@ export function App() {
   };
 
   const handleSystemAction = async (action: string) => {
-    const res = await fetch('/api/tools/system/action', {
+    const res = await apiFetch('/api/tools/system/action', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action }),
@@ -391,7 +392,7 @@ export function App() {
   };
 
   const handleRunShell = async (command: string) => {
-    const res = await fetch('/api/tools/system/shell', {
+    const res = await apiFetch('/api/tools/system/shell', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ command }),
@@ -400,7 +401,7 @@ export function App() {
   };
 
   const handleKillProcess = async (pid: number) => {
-    await fetch('/api/tools/system/process', {
+    await apiFetch('/api/tools/system/process', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'kill', pid }),
