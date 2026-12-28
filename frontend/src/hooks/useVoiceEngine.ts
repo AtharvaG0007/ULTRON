@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AssistantPhase } from '../types/ultron';
 
@@ -241,7 +242,7 @@ export function useVoiceEngine({
       };
 
       try {
-        const res = await fetch('/api/voice/speak', {
+        const res = await apiFetch('/api/voice/speak', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: clean, voice_id: overrideVoiceId }),
