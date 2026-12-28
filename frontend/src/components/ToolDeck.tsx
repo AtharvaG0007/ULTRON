@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { apiUrl } from '../api';
 import {
   Calendar,
   Camera,
@@ -835,7 +836,7 @@ export const ToolDeck: React.FC<ToolDeckProps> = ({
                   CAPTURED: {screenshotFilename}
                 </div>
                 <img
-                  src={`/api/tools/system/screenshot/${encodeURIComponent(screenshotFilename)}`}
+                  src={apiUrl(`/api/tools/system/screenshot/${encodeURIComponent(screenshotFilename)}`)}
                   alt="Device Screenshot"
                   className="w-full rounded-lg border border-white/10"
                 />
