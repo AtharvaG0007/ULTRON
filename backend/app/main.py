@@ -41,7 +41,8 @@ settings = load_settings()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        settings.frontend_origin,
+        settings.frontend_origin.rstrip("/"),
+        "https://ultron-nine-zeta.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:8000",
