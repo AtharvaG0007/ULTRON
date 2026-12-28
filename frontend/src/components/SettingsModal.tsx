@@ -1,3 +1,4 @@
+import { apiFetch } from '../api';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, KeyRound, Volume2, X } from 'lucide-react';
 import { ConfigSnapshot } from '../types/ultron';
@@ -44,7 +45,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setSystemAccessEnabled(config.system_access_enabled ?? true);
       setAllowShellCommands(config.allow_shell_commands ?? true);
     }
-    fetch('/api/voice/voices')
+    apiFetch('/api/voice/voices')
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data.voices)) {
@@ -61,7 +62,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setSaving(true);
     setStatusMsg(null);
     try {
-      const res = await fetch('/api/config', {
+      const res = await apiFetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
